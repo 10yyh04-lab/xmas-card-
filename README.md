@@ -105,11 +105,27 @@
   </div>
 
   <script>
-    const scenes = { 1: s1, 2: s2, 3: s3, 4: s4, 5: s5 };
-    const show = (n) => Object.values(scenes).forEach((el, i) => el.classList.toggle('active', i + 1 === n));
+    const scenes = {
+      1: document.getElementById('s1'),
+      2: document.getElementById('s2'),
+      3: document.getElementById('s3'),
+      4: document.getElementById('s4'),
+      5: document.getElementById('s5')
+    };
+    const modal = document.getElementById('modal');
+    const pwd = document.getElementById('pwd');
+    const err = document.getElementById('err');
+    const cardImg = document.getElementById('card-img');
+    const downloadBtn = document.getElementById('download-btn');
 
     let currentCard = '';
     let onTimerStarted = false;
+
+    function show(n) {
+      Object.keys(scenes).forEach((k) => {
+        scenes[k].classList.toggle('active', Number(k) === n);
+      });
+    }
 
     document.getElementById('tap-off').addEventListener('click', () => {
       err.textContent = '';
@@ -117,28 +133,38 @@
       modal.classList.add('show');
       setTimeout(() => pwd.focus(), 80);
     });
-    document.getElementById('cancel').addEventListener('click', () => modal.classList.remove('show'));
+
+    document.getElementById('cancel').addEventListener('click', () => {
+      modal.classList.remove('show');
+    });
 
     function submitPwd() {
       const code = pwd.value.trim();
-      if (!code) { err.textContent = '請先輸入密碼喔！'; return; }
+      if (!code) {
+        err.textContent = '請先輸入密碼喔！';
+        return;
+      }
+
       const path = `${code}.png`;
-      const tester = new Image();
-      tester.src = path;
-      tester.onload = () => {
-        currentCard = path;
-        cardImg.src = path;
-        downloadBtn.href = path;
-        downloadBtn.download = `christmas-card-${code}.png`;
-        modal.classList.remove('show');
-        onTimerStarted = false;
-        show(2);
+      currentCard = path;
+      cardImg.src = path;
+      downloadBtn.href = path;
+      downloadBtn.download = `christmas-card-${code}.png`;
+
+      // 先關視窗並進 on.png；若該密碼卡片不存在，最後一頁會提示缺圖
+      cardImg.onerror = () => {
+        cardImg.alt = `找不到 ${path}，請確認檔名是否一致`;
       };
-      tester.onerror = () => { err.textContent = `找不到 ${code}.png，再檢查一次密碼！`; };
+
+      modal.classList.remove('show');
+      onTimerStarted = false;
+      show(2);
     }
 
     document.getElementById('confirm').addEventListener('click', submitPwd);
-    pwd.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitPwd(); });
+    pwd.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitPwd();
+    });
 
     document.getElementById('tap-on').addEventListener('click', () => {
       if (onTimerStarted) return;
@@ -165,7 +191,9 @@
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-      } catch { window.open(currentCard, '_blank'); }
+      } catch {
+        window.open(currentCard, '_blank');
+      }
     });
   </script>
 </body>
