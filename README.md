@@ -1,4 +1,3 @@
-# xmas-card-
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -7,13 +6,15 @@
   <title>來領自己的聖誕卡!!</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
       background-color: #f9f6ee;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100dvh;
       overflow: hidden;
       font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
     }
@@ -45,16 +46,15 @@
       pointer-events: none;
     }
 
-    /* 鑰匙 */
     .key-img {
       position: absolute;
       left: 50%;
       bottom: 8%;
-      width: 24%;
+      width: 26%;
       transform: translateX(-50%);
       cursor: pointer;
       filter: drop-shadow(0 6px 12px rgba(90, 65, 35, 0.22));
-      z-index: 10;
+      z-index: 12;
       transition: transform 0.2s ease;
     }
     .key-img:hover { transform: translateX(-50%) scale(1.05); }
@@ -66,25 +66,23 @@
     }
     #drag-key:active { cursor: grabbing; }
 
-    /* 鎖 */
     .lock-img {
       position: absolute;
       left: 50%;
       top: 64%;
-      width: 24%;
+      width: 25%;
       transform: translate(-50%, -50%);
       filter: drop-shadow(0 4px 10px rgba(90, 65, 35, 0.18));
-      z-index: 5;
+      z-index: 8;
       pointer-events: none;
     }
 
-    /* 提示小標籤 */
     .hint-badge {
       position: absolute;
       left: 50%;
       bottom: 24%;
       transform: translateX(-50%);
-      background: rgba(255, 252, 245, 0.92);
+      background: rgba(255, 252, 245, 0.94);
       color: #6b5344;
       border: 2px solid #e6d5c3;
       padding: 8px 16px;
@@ -92,12 +90,26 @@
       font-size: 14px;
       font-weight: bold;
       white-space: nowrap;
-      z-index: 8;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
       pointer-events: none;
     }
 
-    /* 密碼輸入視窗 */
+    .asset-warn {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      background: rgba(120, 45, 45, 0.9);
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      z-index: 30;
+      display: none;
+      text-align: center;
+    }
+
     .modal-overlay {
       position: absolute;
       inset: 0;
@@ -105,7 +117,7 @@
       display: none;
       justify-content: center;
       align-items: center;
-      z-index: 20;
+      z-index: 25;
       padding: 20px;
     }
     .modal-overlay.show { display: flex; }
@@ -118,7 +130,7 @@
       width: 100%;
       max-width: 300px;
       text-align: center;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
     }
     .modal-box h3 {
       margin: 0 0 8px;
@@ -167,15 +179,13 @@
     .btn-ok { background: #e89b9b; color: #fff; }
     .btn-cancel { background: #eee3d7; color: #6b5344; }
 
-    /* 點擊信封區域 */
     .tap-area {
       position: absolute;
       inset: 0;
       cursor: pointer;
-      z-index: 10;
+      z-index: 12;
     }
 
-    /* 步驟 5：卡片寬邊剛剛好擦在手機框框左右兩側 */
     .card-wrap {
       position: absolute;
       left: 0;
@@ -185,7 +195,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      z-index: 6;
+      z-index: 8;
       animation: popIn 0.5s ease;
     }
     .card-overlay {
@@ -226,6 +236,8 @@
 </head>
 <body>
   <div class="stage">
+    <div id="asset-warn" class="asset-warn"></div>
+
     <!-- 步驟 1 -->
     <div id="scene-1" class="scene active">
       <img src="background1.png" class="full-img" alt="背景1">
@@ -239,7 +251,7 @@
       <div class="modal-box">
         <h3>請輸入專屬密碼</h3>
         <p>輸入後就能找到你的聖誕卡片！</p>
-        <input id="pwd-input" inputmode="numeric" placeholder="例如 123456" autocomplete="off">
+        <input type="text" id="pwd-input" inputmode="numeric" placeholder="例如 123456" autocomplete="off">
         <div class="error-msg" id="error-msg"></div>
         <div class="modal-btns">
           <button class="btn-cancel" id="cancel-btn">取消</button>
@@ -290,8 +302,35 @@
       5: document.getElementById('scene-5')
     };
 
+    const warnBox = document.getElementById('asset-warn');
+    const missingFiles = new Set();
+
+    function checkRequiredImages() {
+      const required = [
+        'background1.png',
+        'tree.sleep.png',
+        'tree.ok.png',
+        'lock1.png',
+        'lock2.png',
+        'key.png',
+        'background2.tap.png',
+        'background2.png',
+        'background3.png'
+      ];
+      required.forEach((name) => {
+        const img = new Image();
+        img.src = name;
+        img.onerror = () => {
+          missingFiles.add(name);
+          warnBox.style.display = 'block';
+          warnBox.textContent = '缺少或檔名不符：' + Array.from(missingFiles).join(', ');
+        };
+      });
+    }
+    checkRequiredImages();
+
     function showScene(num) {
-      Object.values(scenes).forEach(s => s.classList.remove('active'));
+      Object.values(scenes).forEach((s) => s.classList.remove('active'));
       scenes[num].classList.add('active');
     }
 
@@ -334,7 +373,7 @@
       };
 
       testImg.onerror = () => {
-        errorMsg.textContent = '找不到對應的卡片，再檢查一次密碼！';
+        errorMsg.textContent = `找不到 ${code}.png，再檢查一次密碼！`;
       };
     }
 
@@ -343,7 +382,6 @@
       if (e.key === 'Enter') checkPassword();
     });
 
-    // 下載卡片（線上網址走 Blob 強制下載，本機開檔則走連結備援）
     downloadBtn.addEventListener('click', async (e) => {
       if (!currentCardPath || location.protocol === 'file:') return;
       e.preventDefault();
@@ -363,13 +401,13 @@
       }
     });
 
-    // 拖曳鑰匙開鎖
     const dragKey = document.getElementById('drag-key');
     const lockImg = document.getElementById('lock-img');
     const unlockHint = document.getElementById('unlock-hint');
     let isDragging = false;
     let isUnlocked = false;
-    let offsetX = 0, offsetY = 0;
+    let offsetX = 0;
+    let offsetY = 0;
 
     function isOverlapping(rectA, rectB) {
       return !(
