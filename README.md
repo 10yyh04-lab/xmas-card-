@@ -19,12 +19,14 @@
       font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
     }
 
+    /* 鎖定 9:16 比例直式舞台 */
     .stage {
       position: relative;
       width: min(100vw, calc(100dvh * 9 / 16));
       height: min(100dvh, calc(100vw * 16 / 9));
       overflow: hidden;
       background: #f9f6ee;
+      box-shadow: 0 12px 36px rgba(60, 45, 35, 0.12);
     }
 
     .scene {
@@ -34,100 +36,54 @@
     }
     .scene.active { display: block; }
 
-    /* 所有透明圖層都直接疊加，不加 blend mode */
-    .layer {
-      position: absolute;
-      inset: 0;
+    .bg-img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      background: transparent;
+      object-fit: cover;
+      display: block;
       pointer-events: none;
     }
 
-    .key-img {
-      position: absolute;
-      left: 50%;
-      bottom: 8%;
-      width: 26%;
-      transform: translateX(-50%);
-      cursor: pointer;
-      background: transparent;
-      z-index: 12;
-    }
-
-    #drag-key {
-      cursor: grab;
-      touch-action: none;
-    }
-    #drag-key:active { cursor: grabbing; }
-
-    .lock-img {
-      position: absolute;
-      left: 50%;
-      top: 64%;
-      width: 25%;
-      transform: translate(-50%, -50%);
-      background: transparent;
-      z-index: 8;
-      pointer-events: none;
-    }
-
-    .hint-badge {
-      position: absolute;
-      left: 50%;
-      bottom: 24%;
-      transform: translateX(-50%);
-      background: rgba(255, 252, 245, 0.94);
-      color: #6b5344;
-      border: 2px solid #e6d5c3;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: bold;
-      white-space: nowrap;
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .asset-warn {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      background: rgba(120, 45, 45, 0.9);
-      color: #fff;
-      font-size: 12px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      z-index: 30;
-      display: none;
-      text-align: center;
-    }
-
-    .modal-overlay {
+    .tap-full {
       position: absolute;
       inset: 0;
-      background: rgba(60, 45, 35, 0.35);
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    /* 密碼輸入視窗 */
+    .modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(60, 45, 35, 0.4);
       display: none;
       justify-content: center;
       align-items: center;
-      z-index: 25;
       padding: 20px;
+      z-index: 20;
     }
-    .modal-overlay.show { display: flex; }
+    .modal.show { display: flex; }
 
     .modal-box {
+      width: 100%;
+      max-width: 300px;
       background: #fffdf8;
       border: 3px solid #e6d5c3;
       border-radius: 20px;
       padding: 24px 20px;
-      width: 100%;
-      max-width: 300px;
       text-align: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
     }
-    .modal-box h3 { margin: 0 0 8px; color: #5c4638; font-size: 17px; }
-    .modal-box p { margin: 0 0 16px; color: #8b7365; font-size: 13px; }
+    .modal-box h3 {
+      margin: 0 0 8px;
+      color: #5c4638;
+      font-size: 18px;
+    }
+    .modal-box p {
+      margin: 0 0 14px;
+      color: #8b7365;
+      font-size: 13px;
+    }
     .modal-box input {
       width: 100%;
       padding: 10px;
@@ -136,20 +92,24 @@
       text-align: center;
       border: 2px solid #d9c5b2;
       border-radius: 12px;
-      outline: none;
-      color: #5c4638;
       background: #faf6f0;
+      color: #5c4638;
+      outline: none;
       user-select: text;
       -webkit-user-select: text;
     }
-    .modal-box .error-msg {
+    .err {
       color: #d96b6b;
       font-size: 12px;
       min-height: 18px;
       margin: 8px 0;
     }
-    .modal-btns { display: flex; gap: 10px; justify-content: center; margin-top: 6px; }
-    .modal-btns button {
+    .btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .btns button {
       border: none;
       border-radius: 999px;
       padding: 8px 20px;
@@ -157,29 +117,54 @@
       font-weight: bold;
       cursor: pointer;
     }
-    .btn-ok { background: #e89b9b; color: #fff; }
-    .btn-cancel { background: #eee3d7; color: #6b5344; }
+    .ok { background: #e89b9b; color: #fff; }
+    .cancel { background: #eee3d7; color: #6b5344; }
 
-    .tap-area { position: absolute; inset: 0; cursor: pointer; z-index: 12; }
+    /* 小提示標籤（只在 on.png 點擊後倒數時顯示） */
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 8%;
+      transform: translateX(-50%);
+      background: rgba(255, 252, 245, 0.94);
+      color: #6b5344;
+      border: 2px solid #e6d5c3;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: bold;
+      white-space: nowrap;
+      display: none;
+      z-index: 12;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .toast.show { display: block; }
 
-    .card-wrap {
+    /* 最終卡片：寬邊剛剛好對到手機邊邊 */
+    .card-panel {
       position: absolute;
       left: 0;
       right: 0;
-      top: 56%;
+      top: 62%;
       transform: translateY(-50%);
       display: flex;
       flex-direction: column;
       align-items: center;
       z-index: 8;
+      animation: popIn 0.5s ease;
     }
-    .card-overlay {
+    .card-img {
       width: 100%;
-      max-height: 54dvh;
-      object-fit: contain;
+      height: auto;
       display: block;
+      box-shadow: 0 10px 24px rgba(80, 60, 40, 0.18);
     }
-    .card-actions { margin-top: 14px; display: flex; gap: 10px; justify-content: center; }
+    .card-actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
     .action-btn {
       background: rgba(255, 252, 245, 0.96);
       color: #5c4638;
@@ -188,215 +173,172 @@
       padding: 8px 18px;
       font-size: 14px;
       font-weight: bold;
-      cursor: pointer;
       text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
-    .action-btn.primary { background: #e89b9b; border-color: #e89b9b; color: #fff; }
+    .action-btn.primary {
+      background: #e89b9b;
+      border-color: #e89b9b;
+      color: #fff;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-46%) scale(0.96); }
+      to { opacity: 1; transform: translateY(-50%) scale(1); }
+    }
   </style>
 </head>
 <body>
   <div class="stage">
-    <div id="asset-warn" class="asset-warn"></div>
+    <!-- 1. off.png -->
+    <section id="s1" class="scene active">
+      <img src="off.png" class="bg-img" alt="首頁">
+      <div id="tap-off" class="tap-full"></div>
+    </section>
 
-    <div id="scene-1" class="scene active">
-      <img src="background1.png" class="layer" alt="背景1">
-      <img src="tree.sleep.png" class="layer" alt="睡覺樹大叔">
-      <div class="hint-badge">點一下鑰匙輸入密碼！</div>
-      <img src="key.png" id="start-key" class="key-img" alt="鑰匙">
-    </div>
-
-    <div id="pwd-modal" class="modal-overlay">
+    <!-- 密碼輸入視窗 -->
+    <div id="modal" class="modal">
       <div class="modal-box">
         <h3>請輸入專屬密碼</h3>
         <p>輸入後就能找到你的聖誕卡片！</p>
-        <input type="text" id="pwd-input" inputmode="numeric" placeholder="例如 123456" autocomplete="off">
-        <div class="error-msg" id="error-msg"></div>
-        <div class="modal-btns">
-          <button class="btn-cancel" id="cancel-btn">取消</button>
-          <button class="btn-ok" id="confirm-btn">確定</button>
+        <input type="text" id="pwd" inputmode="numeric" placeholder="例如 123456" autocomplete="off">
+        <div id="err" class="err"></div>
+        <div class="btns">
+          <button id="cancel" class="cancel" type="button">取消</button>
+          <button id="confirm" class="ok" type="button">確定</button>
         </div>
       </div>
     </div>
 
-    <div id="scene-2" class="scene">
-      <img src="background1.png" class="layer" alt="背景1">
-      <img src="tree.ok.png" class="layer" alt="醒來樹大叔">
-      <img src="lock1.png" id="lock-img" class="lock-img" alt="鎖">
-      <div class="hint-badge" id="unlock-hint">把鑰匙移去開鎖！</div>
-      <img src="key.png" id="drag-key" class="key-img" alt="鑰匙">
-    </div>
+    <!-- 2. on.png（點擊後 3 秒自動換 background2.tap.png） -->
+    <section id="s2" class="scene">
+      <img src="on.png" class="bg-img" alt="打開鎖囉">
+      <div id="on-toast" class="toast">打開囉！準備收信...</div>
+      <div id="tap-on" class="tap-full"></div>
+    </section>
 
-    <div id="scene-3" class="scene">
-      <img src="background2.tap.png" class="layer" alt="點擊信封">
-      <div class="tap-area" id="tap-envelope"></div>
-    </div>
+    <!-- 3. background2.tap.png（點擊後換 background2.png） -->
+    <section id="s3" class="scene">
+      <img src="background2.tap.png" class="bg-img" alt="點擊信封">
+      <div id="tap-envelope" class="tap-full"></div>
+    </section>
 
-    <div id="scene-4" class="scene">
-      <img src="background2.png" class="layer" alt="信封已打開">
-    </div>
+    <!-- 4. background2.png（3 秒後自動換 background3.png） -->
+    <section id="s4" class="scene">
+      <img src="background2.png" class="bg-img" alt="信封打開">
+    </section>
 
-    <div id="scene-5" class="scene">
-      <img src="background3.png" class="layer" alt="謝謝你！祝你哈皮ㄛ！">
-      <div class="card-wrap">
-        <img id="final-card" class="card-overlay" src="" alt="你的專屬聖誕卡">
+    <!-- 5. background3.png + 卡片 + 下載 -->
+    <section id="s5" class="scene">
+      <img src="background3.png" class="bg-img" alt="謝謝你！祝你哈皮ㄛ！">
+      <div class="card-panel">
+        <img id="card-img" class="card-img" src="" alt="你的專屬聖誕卡">
         <div class="card-actions">
           <a id="download-btn" class="action-btn primary" download="christmas-card.png">下載卡片</a>
-          <button class="action-btn" onclick="location.reload()">再看一次</button>
+          <button class="action-btn" type="button" onclick="location.reload()">再看一次</button>
         </div>
       </div>
-    </div>
+    </section>
   </div>
 
   <script>
     const scenes = {
-      1: document.getElementById('scene-1'),
-      2: document.getElementById('scene-2'),
-      3: document.getElementById('scene-3'),
-      4: document.getElementById('scene-4'),
-      5: document.getElementById('scene-5')
+      1: document.getElementById('s1'),
+      2: document.getElementById('s2'),
+      3: document.getElementById('s3'),
+      4: document.getElementById('s4'),
+      5: document.getElementById('s5')
+    };
+    const show = (n) => {
+      Object.values(scenes).forEach((el) => el.classList.remove('active'));
+      scenes[n].classList.add('active');
     };
 
-    const warnBox = document.getElementById('asset-warn');
-    const missingFiles = new Set();
-
-    function checkRequiredImages() {
-      const required = [
-        'background1.png', 'tree.sleep.png', 'tree.ok.png',
-        'lock1.png', 'lock2.png', 'key.png',
-        'background2.tap.png', 'background2.png', 'background3.png'
-      ];
-      required.forEach((name) => {
-        const img = new Image();
-        img.src = name;
-        img.onerror = () => {
-          missingFiles.add(name);
-          warnBox.style.display = 'block';
-          warnBox.textContent = '缺少或檔名不符：' + Array.from(missingFiles).join(', ');
-        };
-      });
-    }
-    checkRequiredImages();
-
-    function showScene(num) {
-      Object.values(scenes).forEach((s) => s.classList.remove('active'));
-      scenes[num].classList.add('active');
-    }
-
-    const pwdModal = document.getElementById('pwd-modal');
-    const pwdInput = document.getElementById('pwd-input');
-    const errorMsg = document.getElementById('error-msg');
-    const finalCard = document.getElementById('final-card');
+    const modal = document.getElementById('modal');
+    const pwd = document.getElementById('pwd');
+    const err = document.getElementById('err');
+    const onToast = document.getElementById('on-toast');
+    const cardImg = document.getElementById('card-img');
     const downloadBtn = document.getElementById('download-btn');
-    let currentCardPath = '';
+    let currentCard = '';
+    let onClicked = false;
 
-    document.getElementById('start-key').addEventListener('click', () => {
-      errorMsg.textContent = '';
-      pwdInput.value = '';
-      pwdModal.classList.add('show');
-      setTimeout(() => pwdInput.focus(), 100);
+    // 1. 點 off.png 打開密碼框
+    document.getElementById('tap-off').addEventListener('click', () => {
+      err.textContent = '';
+      pwd.value = '';
+      modal.classList.add('show');
+      setTimeout(() => pwd.focus(), 80);
     });
 
-    document.getElementById('cancel-btn').addEventListener('click', () => {
-      pwdModal.classList.remove('show');
+    document.getElementById('cancel').addEventListener('click', () => {
+      modal.classList.remove('show');
     });
 
-    function checkPassword() {
-      const code = pwdInput.value.trim();
+    // 檢查密碼對應的圖片
+    function submitPwd() {
+      const code = pwd.value.trim();
       if (!code) {
-        errorMsg.textContent = '請先輸入密碼喔！';
+        err.textContent = '請先輸入密碼喔！';
         return;
       }
-      const cardPath = `${code}.png`;
-      const testImg = new Image();
-      testImg.src = cardPath;
-      testImg.onload = () => {
-        currentCardPath = cardPath;
-        finalCard.src = cardPath;
-        downloadBtn.href = cardPath;
+      const path = `${code}.png`;
+      const tester = new Image();
+      tester.src = path;
+      tester.onload = () => {
+        currentCard = path;
+        cardImg.src = path;
+        downloadBtn.href = path;
         downloadBtn.download = `christmas-card-${code}.png`;
-        pwdModal.classList.remove('show');
-        showScene(2);
+        modal.classList.remove('show');
+        show(2);
       };
-      testImg.onerror = () => {
-        errorMsg.textContent = `找不到 ${code}.png，再檢查一次密碼！`;
+      tester.onerror = () => {
+        err.textContent = `找不到 ${code}.png，再檢查一次密碼！`;
       };
     }
 
-    document.getElementById('confirm-btn').addEventListener('click', checkPassword);
-    pwdInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') checkPassword();
+    document.getElementById('confirm').addEventListener('click', submitPwd);
+    pwd.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitPwd();
     });
 
+    // 2. 點 on.png 後等 3 秒換 background2.tap.png
+    document.getElementById('tap-on').addEventListener('click', () => {
+      if (onClicked) return;
+      onClicked = true;
+      onToast.classList.add('show');
+      setTimeout(() => {
+        show(3);
+      }, 3000);
+    });
+
+    // 3. 點 background2.tap.png 換 background2.png，3 秒後換 background3.png
+    document.getElementById('tap-envelope').addEventListener('click', () => {
+      show(4);
+      setTimeout(() => {
+        show(5);
+      }, 3000);
+    });
+
+    // 下載卡片
     downloadBtn.addEventListener('click', async (e) => {
-      if (!currentCardPath || location.protocol === 'file:') return;
+      if (!currentCard || location.protocol === 'file:') return;
       e.preventDefault();
       try {
-        const res = await fetch(currentCardPath);
+        const res = await fetch(currentCard);
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = downloadBtn.download || 'christmas-card.png';
+        a.download = downloadBtn.download;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       } catch {
-        window.open(currentCardPath, '_blank');
+        window.open(currentCard, '_blank');
       }
-    });
-
-    const dragKey = document.getElementById('drag-key');
-    const lockImg = document.getElementById('lock-img');
-    const unlockHint = document.getElementById('unlock-hint');
-    let isDragging = false;
-    let isUnlocked = false;
-    let offsetX = 0;
-    let offsetY = 0;
-
-    function isOverlapping(rectA, rectB) {
-      return !(
-        rectA.right < rectB.left ||
-        rectA.left > rectB.right ||
-        rectA.bottom < rectB.top ||
-        rectA.top > rectB.bottom
-      );
-    }
-
-    dragKey.addEventListener('pointerdown', (e) => {
-      if (isUnlocked) return;
-      isDragging = true;
-      dragKey.setPointerCapture(e.pointerId);
-      const rect = dragKey.getBoundingClientRect();
-      offsetX = e.clientX - rect.left;
-      offsetY = e.clientY - rect.top;
-      dragKey.style.transform = 'none';
-    });
-
-    dragKey.addEventListener('pointermove', (e) => {
-      if (!isDragging || isUnlocked) return;
-      const stageRect = scenes[2].getBoundingClientRect();
-      const x = e.clientX - stageRect.left - offsetX;
-      const y = e.clientY - stageRect.top - offsetY;
-      dragKey.style.left = `${x}px`;
-      dragKey.style.top = `${y}px`;
-      dragKey.style.bottom = 'auto';
-
-      if (isOverlapping(dragKey.getBoundingClientRect(), lockImg.getBoundingClientRect())) {
-        isUnlocked = true;
-        isDragging = false;
-        lockImg.src = 'lock2.png';
-        unlockHint.textContent = '打開啦！準備收信...';
-        dragKey.style.opacity = '0.5';
-        setTimeout(() => showScene(3), 3000);
-      }
-    });
-
-    dragKey.addEventListener('pointerup', () => { isDragging = false; });
-
-    document.getElementById('tap-envelope').addEventListener('click', () => {
-      showScene(4);
-      setTimeout(() => showScene(5), 3000);
     });
   </script>
 </body>
