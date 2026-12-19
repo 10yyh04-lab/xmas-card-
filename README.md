@@ -165,10 +165,9 @@
       <div class="tap-full" onclick="openModal()"></div>
     </section>
 
-    <!-- 2. 密碼正確後：on.png（無多餘提示字，點擊 3 秒後換下一張） -->
+    <!-- 2. 密碼正確後：on.png（出現後 3 秒自動換下一張） -->
     <section id="s2" class="scene">
       <img src="on.png" class="bg-img" alt="打開鎖囉">
-      <div class="tap-full" onclick="goTap()"></div>
     </section>
 
     <!-- 3. 信封點擊頁：background2.tap.png -->
@@ -210,7 +209,6 @@
 
   <script>
     var currentCardPath = '';
-    var onClicked = false;
     var tapClicked = false;
 
     function showScene(id) {
@@ -248,11 +246,13 @@
       dlBtn.href = currentCardPath;
       dlBtn.download = 'christmas-card-' + code + '.png';
 
-      // 直接關掉視窗並切換到 on.png，不再卡住等待
+      // 直接關掉視窗、顯示 on.png，並自動倒數 3 秒換到 background2.tap.png
       closeModal();
-      onClicked = false;
       tapClicked = false;
       showScene('s2');
+      setTimeout(function () {
+        showScene('s3');
+      }, 3000);
     }
 
     // 支援鍵盤按 Enter 直接送出
@@ -261,14 +261,6 @@
         confirmPwd();
       }
     });
-
-    function goTap() {
-      if (onClicked) return;
-      onClicked = true;
-      setTimeout(function () {
-        showScene('s3');
-      }, 3000);
-    }
 
     function goOpen() {
       if (tapClicked) return;
